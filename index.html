@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude & ChatGPT 2.0 // Cyber Assessment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for crisp cyber legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyberBg: '#070B14',
+                        cyberCard: '#0F172A',
+                        cyberSurface: '#131D33',
+                        cyberBorder: '#1E293B',
+                        cyberCyan: '#00F0FF',
+                        cyberGreen: '#39FF14',
+                        cyberRed: '#FF2A55',
+                        cyberYellow: '#FFD600',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cyber Theme Styling - Zero Text Opacity, Maximum Contrast */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #070B14;
+            color: #FFFFFF;
+            /* Subtle cyber grid background pattern */
+            background-image: 
+                linear-gradient(to right, #0E1726 1px, transparent 1px),
+                linear-gradient(to bottom, #0E1726 1px, transparent 1px);
+            background-size: 36px 36px;
+            background-position: center top;
+        }
+
+        /* Enforce 100% solid text opacity everywhere */
+        h1, h2, h3, h4, p, span, label, button, div {
+            opacity: 1 !important;
+        }
+
+        /* Cyber Card Glow & Structure */
+        .cyber-card {
+            background-color: #0F172A;
+            border: 1px solid #1E293B;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cyber-card:hover {
+            border-color: #334155;
+        }
+
+        .cyber-card-answered {
+            border-color: #00F0FF;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.12);
+        }
+
+        /* Option Label Styling */
+        .option-label {
+            background-color: #131D33;
+            border: 1px solid #26354F;
+            color: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .option-label:hover:not(.disabled-option) {
+            background-color: #1A2847;
+            border-color: #00F0FF;
+        }
+
+        /* Selected State before submission */
+        input[type="radio"]:checked + .option-label {
+            background-color: #0C2D42;
+            border-color: #00F0FF;
+            box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.2);
+        }
+
+        input[type="radio"]:checked + .option-label .option-badge {
+            background-color: #00F0FF;
+            color: #070B14;
+            border-color: #00F0FF;
+        }
+
+        /* Graded States */
+        .option-correct {
+            background-color: #092B16 !important;
+            border-color: #39FF14 !important;
+            box-shadow: 0 0 14px rgba(57, 255, 20, 0.2) !important;
+        }
+
+        .option-correct .option-badge {
+            background-color: #39FF14 !important;
+            color: #070B14 !important;
+            border-color: #39FF14 !important;
+        }
+
+        .option-incorrect {
+            background-color: #330B16 !important;
+            border-color: #FF2A55 !important;
+            box-shadow: 0 0 14px rgba(255, 42, 85, 0.2) !important;
+        }
+
+        .option-incorrect .option-badge {
+            background-color: #FF2A55 !important;
+            color: #FFFFFF !important;
+            border-color: #FF2A55 !important;
+        }
+
+        /* Cyber Buttons */
+        .btn-cyber-primary {
+            background-color: #00F0FF;
+            color: #070B14;
+            font-weight: 800;
+            border: 2px solid #00F0FF;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .btn-cyber-primary:hover {
+            background-color: #39FF14;
+            border-color: #39FF14;
+            box-shadow: 0 0 22px rgba(57, 255, 20, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .btn-cyber-secondary {
+            background-color: #0F172A;
+            color: #00F0FF;
+            font-weight: 700;
+            border: 2px solid #00F0FF;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cyber-secondary:hover {
+            background-color: #00F0FF;
+            color: #070B14;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+        }
+
+        .btn-cyber-green {
+            background-color: #0F172A;
+            color: #39FF14;
+            font-weight: 700;
+            border: 2px solid #39FF14;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cyber-green:hover {
+            background-color: #39FF14;
+            color: #070B14;
+            box-shadow: 0 0 16px rgba(57, 255, 20, 0.35);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070B14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 5px;
+            border: 1px solid #00F0FF;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#00F0FF] selection:text-[#070B14]">
+
+    <!-- Sticky Top Cyber HUD / Progress Bar -->
+    <header class="sticky top-0 z-40 bg-[#070B14] border-b-2 border-[#00F0FF] shadow-[0_4px_25px_rgba(0,240,255,0.15)]">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-sm bg-[#39FF14] shadow-[0_0_10px_#39FF14]"></div>
+                <span class="font-mono text-sm sm:text-base font-bold tracking-wider text-[#00F0FF] uppercase">
+                    SYS.ASSESSMENT // AI AGENT FACTORY
+                </span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="font-mono text-xs sm:text-sm font-bold text-[#FFFFFF] bg-[#0F172A] px-3 py-1.5 rounded border border-[#26354F]">
+                    ANSWERED: <span id="answered-count" class="text-[#00F0FF]">0</span> / <span class="text-[#FFFFFF]">20</span>
+                </div>
+                <button type="button" onclick="revealAnswerKey()" id="top-reveal-btn" class="font-mono text-xs sm:text-sm px-3 py-1.5 rounded btn-cyber-green cursor-pointer">
+                    REVEAL KEY
+                </button>
+            </div>
+        </div>
+        <!-- Solid High-Contrast Progress Bar -->
+        <div class="w-full h-1.5 bg-[#0F172A]">
+            <div id="progress-bar" class="h-full bg-[#39FF14] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+        
+        <!-- Hero Title Banner -->
+        <section class="cyber-card rounded-xl p-6 sm:p-8 mb-8 border-2 border-[#00F0FF] relative overflow-hidden">
+            <!-- Decorative corner brackets -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-xs font-bold uppercase tracking-widest px-3 py-1 rounded bg-[#131D33] text-[#39FF14] border border-[#39FF14]">
+                    MODULE 01 // OVERVIEW PROTOCOL
+                </span>
+                <span class="font-mono text-xs font-bold text-[#00F0FF]">
+                    20 QUESTIONS // SINGLE CHOICE
+                </span>
+            </div>
+            
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-[#FFFFFF] tracking-tight mb-3">
+                Claude and ChatGPT 2.0 Quiz
+            </h1>
+            
+            <p class="text-base sm:text-lg text-[#FFFFFF] leading-relaxed font-normal">
+                20 questions from the overview page of <span class="font-bold text-[#00F0FF]">The AI Agent Factory</span>. Select one answer for each question below, then submit to verify your operational readiness.
+            </p>
+        </section>
+
+        <!-- Custom Notification / Inline Status Banner (Replaces alert()) -->
+        <div id="notification-banner" class="hidden mb-6 rounded-xl p-4 border-2 border-[#FFD600] bg-[#1F1A08] flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="font-mono font-bold text-sm px-2.5 py-1 rounded bg-[#FFD600] text-[#070B14]">NOTICE</span>
+                <p id="notification-text" class="text-[#FFFFFF] font-semibold text-sm sm:text-base"></p>
+            </div>
+            <button type="button" onclick="hideNotification()" class="font-mono text-xs font-bold px-3 py-1.5 rounded bg-[#0F172A] text-[#FFD600] border border-[#FFD600] hover:bg-[#FFD600] hover:text-[#070B14] cursor-pointer">
+                DISMISS
+            </button>
+        </div>
+
+        <!-- Score & Results Dashboard (Hidden until graded or key revealed) -->
+        <section id="results-panel" class="hidden cyber-card rounded-xl p-6 sm:p-8 mb-8 border-2 border-[#39FF14] bg-[#0B192C]">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#39FF14] mb-1">
+                        DIAGNOSTIC REPORT COMPLETE
+                    </div>
+                    <h2 id="score-heading" class="text-2xl sm:text-3xl font-extrabold text-[#FFFFFF] mb-2">
+                        Score: 0 / 20 (0%)
+                    </h2>
+                    <p id="score-feedback" class="text-base text-[#FFFFFF] font-medium">
+                        Review the highlighted cards below to inspect every response against the official answer key.
+                    </p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <button type="button" onclick="retakeQuiz()" class="px-5 py-3 rounded-lg font-mono text-sm uppercase tracking-wider btn-cyber-primary cursor-pointer">
+                        ↻ RETAKE QUIZ
+                    </button>
+                    <button type="button" onclick="scrollToFirstIncorrect()" id="jump-error-btn" class="px-4 py-3 rounded-lg font-mono text-sm uppercase tracking-wider btn-cyber-secondary cursor-pointer">
+                        NEXT ERROR ↓
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Questions Container -->
+        <form id="quiz-form" onsubmit="event.preventDefault(); gradeQuiz();" class="space-y-6">
+            <div id="questions-container" class="space-y-6">
+                <!-- Questions dynamically injected via JS -->
+            </div>
+
+            <!-- Bottom Action Controls -->
+            <div class="cyber-card rounded-xl p-6 mt-10 border-2 border-[#1E293B] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <p class="font-mono text-sm font-bold text-[#00F0FF]">READY FOR EVALUATION?</p>
+                    <p class="text-sm text-[#FFFFFF]">All 20 questions will be scored immediately.</p>
+                </div>
+                
+                <div class="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                    <button type="button" onclick="retakeQuiz()" class="w-full sm:w-auto px-5 py-3.5 rounded-lg font-mono text-sm uppercase tracking-wider btn-cyber-secondary cursor-pointer">
+                        RESET ALL
+                    </button>
+                    <button type="button" onclick="revealAnswerKey()" class="w-full sm:w-auto px-5 py-3.5 rounded-lg font-mono text-sm uppercase tracking-wider btn-cyber-green cursor-pointer">
+                        REVEAL ANSWER KEY
+                    </button>
+                    <button type="submit" id="submit-btn" class="w-full sm:w-auto px-7 py-3.5 rounded-lg font-mono text-sm uppercase tracking-wider btn-cyber-primary cursor-pointer">
+                        SUBMIT & GRADE
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Compact Reference Answer Key Summary Table (Shown when graded or revealed) -->
+        <section id="answer-key-summary" class="hidden cyber-card rounded-xl p-6 sm:p-8 mt-8 border-2 border-[#00F0FF]">
+            <div class="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-[#1E293B]">
+                <h3 class="font-mono text-lg font-bold text-[#00F0FF] uppercase tracking-wider">
+                    OFFICIAL ANSWER KEY // MATRIX
+                </h3>
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#131D33] text-[#39FF14] border border-[#39FF14]">
+                    VERIFIED
+                </span>
+            </div>
+            <div id="key-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 font-mono text-sm">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#1E293B] bg-[#070B14] py-6 mt-12">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <span class="font-mono text-xs font-bold text-[#00F0FF]">THE AI AGENT FACTORY // CLAUDE & CHATGPT 2.0</span>
+            <span class="font-mono text-xs font-bold text-[#FFFFFF]">HIGH-CONTRAST CYBER INTERFACE // 100% OPACITY</span>
+        </div>
+    </footer>
+
+    <script>
+        // Complete 20-Question Dataset from 'Claude and ChatGPT 2.0_ 20-question quiz.md'
+        // Verified Answer Key: 1:B, 2:C, 3:A, 4:D, 5:B, 6:A, 7:C, 8:D, 9:A, 10:B, 11:C, 12:D, 13:A, 14:B, 15:C, 16:D, 17:A, 18:B, 19:C, 20:D
+        const quizData = [
+            {
+                id: 1,
+                question: "What change does this section focus on?",
+                options: {
+                    A: "From typing to speaking",
+                    B: "From asking questions to handing over whole jobs",
+                    C: "From desktop apps to phone apps",
+                    D: "From using AI to avoiding it"
+                },
+                correct: "B"
+            },
+            {
+                id: 2,
+                question: "What is the first step toward an AI Worker?",
+                options: {
+                    A: "Learning to program",
+                    B: "Buying a paid plan",
+                    C: "Handing an AI a whole job inside limits you set",
+                    D: "Asking many short questions"
+                },
+                correct: "C"
+            },
+            {
+                id: 3,
+                question: "What makes an AI Worker go one step further?",
+                options: {
+                    A: "It holds a role and does the work again and again",
+                    B: "It never needs checking",
+                    C: "It has no limits",
+                    D: "It works only once"
+                },
+                correct: "A"
+            },
+            {
+                id: 4,
+                question: "After the AI does the job, what should you do?",
+                options: {
+                    A: "Send it on immediately",
+                    B: "Delete it",
+                    C: "Ask another person to redo it",
+                    D: "Check what comes back"
+                },
+                correct: "D"
+            },
+            {
+                id: 5,
+                question: "In the invoice example, what must the AI produce?",
+                options: {
+                    A: "A new bank statement",
+                    B: "A one-page summary of mismatched invoices",
+                    C: "An email to each supplier",
+                    D: "A slide deck"
+                },
+                correct: "B"
+            },
+            {
+                id: 6,
+                question: "Which is given as an example of a limit?",
+                options: {
+                    A: "It may read files but may not send email",
+                    B: "It may send email but not read files",
+                    C: "It may read only one invoice",
+                    D: "It must finish in one minute"
+                },
+                correct: "A"
+            },
+            {
+                id: 7,
+                question: "What does “2.0” mean here?",
+                options: {
+                    A: "An official Anthropic version number",
+                    B: "An official OpenAI product",
+                    C: "The book’s nickname for the shift to whole jobs",
+                    D: "The second edition of the book"
+                },
+                correct: "C"
+            },
+            {
+                id: 8,
+                question: "Which form of Claude and ChatGPT does the book use?",
+                options: {
+                    A: "Websites",
+                    B: "Phone apps",
+                    C: "APIs only",
+                    D: "Desktop apps"
+                },
+                correct: "D"
+            },
+            {
+                id: 9,
+                question: "Why is this section placed first?",
+                options: {
+                    A: "So readers use the apps on real work from day one",
+                    B: "Because it is the most technical",
+                    C: "Because it replaces the later parts",
+                    D: "So readers can skip the cases"
+                },
+                correct: "A"
+            },
+            {
+                id: 10,
+                question: "Who is a knowledge worker?",
+                options: {
+                    A: "Someone who only builds AI models",
+                    B: "Someone who works with information",
+                    C: "Someone who moves warehouse goods",
+                    D: "Someone who sells computers"
+                },
+                correct: "B"
+            },
+            {
+                id: 11,
+                question: "What does a Forward Deployed Engineer (FDE) do?",
+                options: {
+                    A: "Designs computer chips",
+                    B: "Writes textbooks",
+                    C: "Finds a business problem in a company and builds an AI Worker to solve it",
+                    D: "Tests phone apps"
+                },
+                correct: "C"
+            },
+            {
+                id: 12,
+                question: "Between work for yourself and work for clients, what changes?",
+                options: {
+                    A: "The basic skill entirely",
+                    B: "Nothing at all",
+                    C: "Only the app used",
+                    D: "Who the work is for and how much a mistake costs"
+                },
+                correct: "D"
+            },
+            {
+                id: 13,
+                question: "In this section, what is a case?",
+                options: {
+                    A: "A story of one person with a job, limits and a decision",
+                    B: "A list of app features",
+                    C: "A legal dispute",
+                    D: "A software bug report"
+                },
+                correct: "A"
+            },
+            {
+                id: 14,
+                question: "What do the cases mainly teach?",
+                options: {
+                    A: "Keyboard shortcuts",
+                    B: "Judgment",
+                    C: "Programming syntax",
+                    D: "Pricing"
+                },
+                correct: "B"
+            },
+            {
+                id: 15,
+                question: "What is Nisha’s profession?",
+                options: {
+                    A: "FDE",
+                    B: "Lawyer",
+                    C: "Accountant",
+                    D: "Doctor"
+                },
+                correct: "C"
+            },
+            {
+                id: 16,
+                question: "What do you need to begin?",
+                options: {
+                    A: "Programming experience",
+                    B: "A Linux server",
+                    C: "Paid plans for both apps",
+                    D: "A Mac or Windows computer and free accounts"
+                },
+                correct: "D"
+            },
+            {
+                id: 17,
+                question: "What happens in Case 2?",
+                options: {
+                    A: "An AI Worker does a first client’s job overnight",
+                    B: "Nisha plans a book",
+                    C: "Three people share a worker",
+                    D: "A monthly report is automated"
+                },
+                correct: "A"
+            },
+            {
+                id: 18,
+                question: "What does the lab in Case 3 test?",
+                options: {
+                    A: "How fast the apps start",
+                    B: "Who can make the AI Worker send a file to a client",
+                    C: "How to install the apps",
+                    D: "Which app writes better poems"
+                },
+                correct: "B"
+            },
+            {
+                id: 19,
+                question: "What was the problem in Case 4?",
+                options: {
+                    A: "A broken computer",
+                    B: "A lost client",
+                    C: "A monthly report that took two days by hand",
+                    D: "A missing password"
+                },
+                correct: "C"
+            },
+            {
+                id: 20,
+                question: "Which two pages in this section are optional?",
+                options: {
+                    A: "Build Something and Case 1",
+                    B: "The New Way of Working and Case 4",
+                    C: "Behind the Screen and Case 2",
+                    D: "Tour of the Apps and The Architecture"
+                },
+                correct: "D"
+            }
+        ];
+
+        let isSubmitted = false;
+        let incorrectQuestionIds = [];
+
+        // Initialize the quiz on page load
+        function renderQuiz() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((item) => {
+                const card = document.createElement('article');
+                card.id = `question-card-${item.id}`;
+                card.className = 'cyber-card rounded-xl p-5 sm:p-7';
+
+                // Question Header
+                const headerHtml = `
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded bg-[#131D33] text-[#00F0FF] border border-[#00F0FF] shrink-0 mt-0.5">
+                                Q${String(item.id).padStart(2, '0')}
+                            </span>
+                            <h2 class="text-lg sm:text-xl font-bold text-[#FFFFFF] leading-snug">
+                                ${item.question}
+                            </h2>
+                        </div>
+                        <span id="status-badge-${item.id}" class="hidden font-mono text-xs font-bold px-2.5 py-1 rounded shrink-0 uppercase"></span>
+                    </div>
+                `;
+
+                // Options List
+                let optionsHtml = '<div class="grid grid-cols-1 gap-3 mt-4">';
+                for (const [letter, text] of Object.entries(item.options)) {
+                    const inputId = `q${item.id}_opt${letter}`;
+                    optionsHtml += `
+                        <div class="relative">
+                            <input 
+                                type="radio" 
+                                id="${inputId}" 
+                                name="question_${item.id}" 
+                                value="${letter}" 
+                                class="sr-only"
+                                onchange="handleOptionSelect(${item.id})"
+                            >
+                            <label 
+                                for="${inputId}" 
+                                id="label_${inputId}"
+                                class="option-label flex items-center gap-3.5 p-3.5 sm:p-4 rounded-lg w-full select-none"
+                            >
+                                <span class="option-badge font-mono text-sm font-bold w-8 h-8 rounded flex items-center justify-center border border-[#3B527A] bg-[#0F172A] text-[#00F0FF] shrink-0">
+                                    ${letter}
+                                </span>
+                                <span class="text-base font-medium text-[#FFFFFF] leading-snug">
+                                    ${text}
+                                </span>
+                            </label>
+                        </div>
+                    `;
+                }
+                optionsHtml += '</div>';
+
+                // Feedback Footer per Question (Hidden until graded/revealed)
+                const feedbackHtml = `
+                    <div id="feedback-${item.id}" class="hidden mt-4 pt-3 border-t border-[#1E293B] font-mono text-xs sm:text-sm font-bold flex items-center justify-between">
+                        <span id="feedback-text-${item.id}"></span>
+                    </div>
+                `;
+
+                card.innerHTML = headerHtml + optionsHtml + feedbackHtml;
+                container.appendChild(card);
+            });
+
+            renderAnswerKeyMatrix();
+        }
+
+        // Update progress bar and card highlight when an option is selected
+        function handleOptionSelect(questionId) {
+            if (!isSubmitted) {
+                const card = document.getElementById(`question-card-${questionId}`);
+                card.classList.add('cyber-card-answered');
+            }
+            updateProgress();
+        }
+
+        // Count answered questions and update top HUD bar
+        function updateProgress() {
+            let answered = 0;
+            quizData.forEach((item) => {
+                const selected = document.querySelector(`input[name="question_${item.id}"]:checked`);
+                if (selected) answered++;
+            });
+
+            document.getElementById('answered-count').textContent = answered;
+            const percentage = (answered / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Show custom inline banner message (Never uses alert())
+        function showNotification(message) {
+            const banner = document.getElementById('notification-banner');
+            const textEl = document.getElementById('notification-text');
+            textEl.textContent = message;
+            banner.classList.remove('hidden');
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hideNotification() {
+            document.getElementById('notification-banner').classList.add('hidden');
+        }
+
+        // Grade the quiz and highlight correct/incorrect choices
+        function gradeQuiz() {
+            hideNotification();
+            
+            // Check if any questions are unanswered
+            let unansweredList = [];
+            quizData.forEach((item) => {
+                const selected = document.querySelector(`input[name="question_${item.id}"]:checked`);
+                if (!selected) {
+                    unansweredList.push(item.id);
+                }
+            });
+
+            if (unansweredList.length > 0 && !isSubmitted) {
+                showNotification(`You have ${unansweredList.length} unanswered question(s) (e.g., Q${unansweredList[0]}). Answer all 20 questions or click "REVEAL ANSWER KEY" to inspect solutions.`);
+                const firstUnanswered = document.getElementById(`question-card-${unansweredList[0]}`);
+                if (firstUnanswered) {
+                    firstUnanswered.style.borderColor = '#FFD600';
+                    setTimeout(() => {
+                        if (!isSubmitted) firstUnanswered.style.borderColor = '';
+                    }, 2500);
+                }
+                return;
+            }
+
+            isSubmitted = true;
+            incorrectQuestionIds = [];
+            let score = 0;
+
+            quizData.forEach((item) => {
+                const selectedInput = document.querySelector(`input[name="question_${item.id}"]:checked`);
+                const userChoice = selectedInput ? selectedInput.value : null;
+                const card = document.getElementById(`question-card-${item.id}`);
+                const badge = document.getElementById(`status-badge-${item.id}`);
+                const feedbackDiv = document.getElementById(`feedback-${item.id}`);
+                const feedbackText = document.getElementById(`feedback-text-${item.id}`);
+
+                // Disable radio inputs after grading
+                const allInputs = document.querySelectorAll(`input[name="question_${item.id}"]`);
+                allInputs.forEach(inp => {
+                    inp.disabled = true;
+                    const lbl = document.getElementById(`label_${inp.id}`);
+                    lbl.classList.add('disabled-option');
+                    lbl.style.cursor = 'default';
+                });
+
+                // Highlight the correct option in neon green
+                const correctLabel = document.getElementById(`label_q${item.id}_opt${item.correct}`);
+                correctLabel.classList.add('option-correct');
+
+                badge.classList.remove('hidden');
+                feedbackDiv.classList.remove('hidden');
+
+                if (userChoice === item.correct) {
+                    score++;
+                    card.style.borderColor = '#39FF14';
+                    badge.textContent = '✓ CORRECT';
+                    badge.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded shrink-0 uppercase bg-[#39FF14] text-[#070B14]';
+                    feedbackText.textContent = `VERIFIED // Correct choice: ${item.correct}`;
+                    feedbackText.style.color = '#39FF14';
+                } else {
+                    incorrectQuestionIds.push(item.id);
+                    card.style.borderColor = '#FF2A55';
+                    badge.textContent = userChoice ? '✕ INCORRECT' : '— SKIPPED';
+                    badge.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded shrink-0 uppercase bg-[#FF2A55] text-[#FFFFFF]';
+                    
+                    if (userChoice) {
+                        const wrongLabel = document.getElementById(`label_q${item.id}_opt${userChoice}`);
+                        wrongLabel.classList.add('option-incorrect');
+                        feedbackText.textContent = `MISMATCH // You selected ${userChoice} — Correct answer is ${item.correct}`;
+                    } else {
+                        feedbackText.textContent = `UNANSWERED // Correct answer is ${item.correct}`;
+                    }
+                    feedbackText.style.color = '#FF2A55';
+                }
+            });
+
+            // Display Results Panel
+            const percentage = Math.round((score / quizData.length) * 100);
+            const resultsPanel = document.getElementById('results-panel');
+            const scoreHeading = document.getElementById('score-heading');
+            const scoreFeedback = document.getElementById('score-feedback');
+            const jumpBtn = document.getElementById('jump-error-btn');
+
+            scoreHeading.innerHTML = `Score: <span class="text-[#39FF14]">${score} / 20</span> <span class="text-[#00F0FF]">(${percentage}%)</span>`;
+
+            if (score === 20) {
+                scoreFeedback.textContent = "FLAWLESS EXECUTION // 100% Mastery of The AI Agent Factory Overview.";
+                jumpBtn.classList.add('hidden');
+            } else if (score >= 16) {
+                scoreFeedback.textContent = "STRONG PERFORMANCE // High operational readiness. Inspect any highlighted items below.";
+                jumpBtn.classList.remove('hidden');
+            } else if (score >= 10) {
+                scoreFeedback.textContent = "PARTIAL CALIBRATION // Review the highlighted answers and re-run the assessment.";
+                jumpBtn.classList.remove('hidden');
+            } else {
+                scoreFeedback.textContent = "RECALIBRATION REQUIRED // Study the verified answer key below and retake the quiz.";
+                jumpBtn.classList.remove('hidden');
+            }
+
+            resultsPanel.classList.remove('hidden');
+            document.getElementById('answer-key-summary').classList.remove('hidden');
+            resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Reveal the complete Answer Key immediately
+        function revealAnswerKey() {
+            hideNotification();
+            isSubmitted = true;
+            incorrectQuestionIds = [];
+
+            quizData.forEach((item) => {
+                const selectedInput = document.querySelector(`input[name="question_${item.id}"]:checked`);
+                const userChoice = selectedInput ? selectedInput.value : null;
+                const card = document.getElementById(`question-card-${item.id}`);
+                const badge = document.getElementById(`status-badge-${item.id}`);
+                const feedbackDiv = document.getElementById(`feedback-${item.id}`);
+                const feedbackText = document.getElementById(`feedback-text-${item.id}`);
+
+                // Lock inputs
+                const allInputs = document.querySelectorAll(`input[name="question_${item.id}"]`);
+                allInputs.forEach(inp => {
+                    inp.disabled = true;
+                    const lbl = document.getElementById(`label_${inp.id}`);
+                    lbl.classList.add('disabled-option');
+                    lbl.style.cursor = 'default';
+                });
+
+                // Highlight correct answer
+                const correctLabel = document.getElementById(`label_q${item.id}_opt${item.correct}`);
+                correctLabel.classList.add('option-correct');
+
+                badge.classList.remove('hidden');
+                feedbackDiv.classList.remove('hidden');
+
+                if (userChoice && userChoice !== item.correct) {
+                    const wrongLabel = document.getElementById(`label_q${item.id}_opt${userChoice}`);
+                    wrongLabel.classList.add('option-incorrect');
+                    card.style.borderColor = '#FF2A55';
+                    badge.textContent = 'KEY: ' + item.correct;
+                    badge.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded shrink-0 uppercase bg-[#00F0FF] text-[#070B14]';
+                    feedbackText.textContent = `ANSWER KEY: ${item.correct} (${item.options[item.correct]}) — Your selection: ${userChoice}`;
+                    feedbackText.style.color = '#00F0FF';
+                } else {
+                    card.style.borderColor = '#39FF14';
+                    badge.textContent = 'KEY: ' + item.correct;
+                    badge.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded shrink-0 uppercase bg-[#39FF14] text-[#070B14]';
+                    feedbackText.textContent = `VERIFIED KEY: ${item.correct} — ${item.options[item.correct]}`;
+                    feedbackText.style.color = '#39FF14';
+                }
+            });
+
+            document.getElementById('answer-key-summary').classList.remove('hidden');
+            document.getElementById('answer-key-summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Populate the compact 20-item reference grid
+        function renderAnswerKeyMatrix() {
+            const keyGrid = document.getElementById('key-grid');
+            keyGrid.innerHTML = '';
+
+            quizData.forEach((item) => {
+                const cell = document.createElement('div');
+                cell.className = 'bg-[#131D33] border border-[#26354F] rounded-lg px-3 py-2 flex items-center justify-between';
+                cell.innerHTML = `
+                    <span class="text-[#FFFFFF] font-bold">Q${String(item.id).padStart(2, '0')}</span>
+                    <span class="text-[#39FF14] font-bold px-2 py-0.5 rounded bg-[#070B14] border border-[#39FF14]">${item.correct}</span>
+                `;
+                keyGrid.appendChild(cell);
+            });
+        }
+
+        // Smooth scroll to the first missed question
+        function scrollToFirstIncorrect() {
+            if (incorrectQuestionIds.length > 0) {
+                const target = document.getElementById(`question-card-${incorrectQuestionIds[0]}`);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        // Reset entire quiz state for a fresh retake
+        function retakeQuiz() {
+            isSubmitted = false;
+            incorrectQuestionIds = [];
+            hideNotification();
+            document.getElementById('results-panel').classList.add('hidden');
+            document.getElementById('answer-key-summary').classList.add('hidden');
+            renderQuiz();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
